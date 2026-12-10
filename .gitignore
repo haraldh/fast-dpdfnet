@@ -12,3 +12,10 @@ artifacts/
 *.onnx
 *.wav
 !docs/audio/*.wav
+
+# direnv / nix
+.direnv/
+result
+
+# Rust
+rust/target/
