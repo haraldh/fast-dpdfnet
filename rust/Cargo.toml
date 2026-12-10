@@ -1,0 +1,31 @@
+[package]
+name = "fast-dpdfnet"
+version = "0.1.0"
+edition = "2021"
+rust-version = "1.89"
+description = "Native Rust streaming runtime for Ceva-IP/DPDFNet speech enhancement (no ONNX Runtime, no Python)"
+license = "Apache-2.0"
+repository = "https://github.com/suyash-singh101/fast-dpdfnet"
+keywords = ["speech-enhancement", "noise-suppression", "dpdfnet", "audio", "dsp"]
+categories = ["multimedia::audio"]
+
+[features]
+default = ["download", "cli"]
+# Fetch the upstream checkpoint from Hugging Face when no local path is given.
+download = ["dep:ureq"]
+# Build the `fast-dpdfnet` command-line tool.
+cli = ["dep:hound"]
+
+[dependencies]
+realfft = "3"
+hound = { version = "3", optional = true }
+ureq = { version = "3", optional = true }
+
+[[bin]]
+name = "fast-dpdfnet"
+path = "src/main.rs"
+required-features = ["cli"]
+
+[profile.release]
+lto = "fat"
+codegen-units = 1
