@@ -4,6 +4,23 @@
 
 ---
 
+## Native Rust Runtime (`rust/`)
+
+[`rust/`](rust/) is a self-contained Rust crate that loads the upstream `baseline.onnx` directly. It needs no ONNX Runtime, no Python and no export step. It runs the network with its own AVX-512 / AVX2 kernels, selected at runtime. Its output matches the upstream model to `112 dB` SNR, and `enhance()` matches the Python runtime to within 1–2 LSB of the 16-bit output.
+
+| Configuration | Python `fast-dpdfnet` (`FP32`) | Rust (`FP32`) | Rust Speedup |
+| :--- | ---: | ---: | ---: |
+| `batch=1`, `10ms` chunks | `36×` real-time | **`104×` real-time** | **`2.9×`** |
+| `batch=1`, `40ms` chunks | `78×` real-time | **`164×` real-time** | **`2.1×`** |
+| `batch=1`, `100ms` chunks | `94×` real-time | **`173×` real-time** | **`1.8×`** |
+| `batch=8`, `40ms` chunks | `128×` real-time | **`240×` real-time** | **`1.9×`** |
+| `batch=8`, `100ms` chunks | `161×` real-time | **`219×` real-time** | **`1.4×`** |
+| `batch=32`, `100ms` chunks | `159×` real-time | **`181×` real-time** | **`1.1×`** |
+
+> *Both runtimes ran on the same core of an AMD Ryzen AI MAX+ 395 (Zen 5, single thread, pinned) with the same 8 s input. Values are medians of three alternating rounds; numbers are not comparable with the EPYC benchmarks below. The upstream baseline ran at `45×` real-time on this machine. The Python `INT8` model reaches `185×` real-time at `batch=8`, still below Rust `FP32`. Run `cargo run --release -- benchmark` in `rust/` to measure your own machine. See [`rust/README.md`](rust/README.md) for usage and limits.*
+
+---
+
 ## The Crux
 
 [DPDFNet](https://huggingface.co/Ceva-IP/DPDFNet) is one of the best open-source causal denoisers available — unlike basic stationary-noise filters (like RNNoise), it removes **competing background voices** (crowded rooms, cafés, offices) as well as street traffic and horns.
